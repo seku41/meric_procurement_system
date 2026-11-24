@@ -1351,7 +1351,14 @@
       try {
         const result = await updateVendor(id, { status: 'approved' });
         if (result && result.success) {
-          showMessage('Vendor approved successfully!', 'success');
+          const notification = result.notification;
+          if (notification && notification.success) {
+            showMessage(`Vendor approved successfully! ${notification.channel === 'email' ? 'Approval email sent.' : 'Approval SMS sent.'}`, 'success');
+          } else if (notification) {
+            showMessage(`Vendor approved successfully, but notification was not sent: ${notification.error || 'No valid email or phone contact found.'}`, 'info');
+          } else {
+            showMessage('Vendor approved successfully!', 'success');
+          }
           loadAdminVendors();
         }
       } catch (error) {

@@ -27,6 +27,8 @@ DB_SSL_MODE=disable
 DB_CHARSET=utf8mb4
 APP_ENV=local
 APP_URL=http://localhost/Procurement
+NOTIFICATION_FROM_EMAIL=no-reply@meric-hotel.local
+NOTIFICATION_FROM_NAME=Meric Hotel Procurement
 MPESA_ENV=sandbox
 MPESA_CONSUMER_KEY=
 MPESA_CONSUMER_SECRET=
@@ -34,6 +36,36 @@ MPESA_SHORTCODE=
 MPESA_PASSKEY=
 MPESA_CALLBACK_URL=
 MPESA_TRANSACTION_TYPE=CustomerPayBillOnline
+```
+
+## Vendor approval notifications
+
+When an administrator approves a vendor:
+
+- The app first sends an email if `contact_info` contains a valid email address.
+- If no email is present, it sends an SMS when one of the supported SMS providers is configured.
+
+Configure email delivery with your PHP hosting provider's mail transport and optional:
+
+```env
+NOTIFICATION_FROM_EMAIL=no-reply@example.com
+NOTIFICATION_FROM_NAME=Meric Hotel Procurement
+```
+
+For Africa's Talking SMS:
+
+```env
+AFRICASTALKING_USERNAME=...
+AFRICASTALKING_API_KEY=...
+AFRICASTALKING_SENDER_ID=...
+```
+
+Or for Twilio SMS:
+
+```env
+TWILIO_ACCOUNT_SID=...
+TWILIO_AUTH_TOKEN=...
+TWILIO_FROM_PHONE=+...
 ```
 
 For Aiven on Render, use:

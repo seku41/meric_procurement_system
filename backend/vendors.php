@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once 'db.php';
+require_once 'vendor_notifications.php';
 
 function encodeJsonField($value) {
     if (is_array($value) || is_object($value)) {
@@ -91,6 +92,16 @@ try {
                 exit;
             }
 
+            $previousVendorStmt = $pdo->prepare('SELECT * FROM vendors WHERE id = ?');
+            $previousVendorStmt->execute([$_GET['id']]);
+            $previousVendor = $previousVendorStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$previousVendor) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Vendor not found']);
+                exit;
+            }
+            $previousVendor = decodeVendorRow($previousVendor);
+
             $fields = [];
             $params = [];
             $allowed = [
@@ -122,7 +133,23 @@ try {
             $sql = 'UPDATE vendors SET ' . implode(', ', $fields) . ' WHERE id = ?';
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
-            echo json_encode(['success' => true]);
+
+            $notification = null;
+            $isNewApproval = array_key_exists('status', $data)
+                && strtolower((string) $data['status']) === 'approved'
+                && strtolower((string) ($previousVendor['status'] ?? 'pending')) !== 'approved';
+
+            if ($isNewApproval) {
+                $updatedVendorStmt = $pdo->prepare('SELECT * FROM vendors WHERE id = ?');
+                $updatedVendorStmt->execute([$_GET['id']]);
+                $updatedVendor = $updatedVendorStmt->fetch(PDO::FETCH_ASSOC);
+                $notification = notify_approved_vendor($updatedVendor ? decodeVendorRow($updatedVendor) : $previousVendor);
+            }
+
+            echo json_encode([
+                'success' => true,
+                'notification' => $notification,
+            ]);
             break;
         case 'DELETE':
             if (!isset($_GET['id'])) {
