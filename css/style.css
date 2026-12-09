@@ -20,7 +20,7 @@ nav {
 nav button {
   padding: 0.5em 1em;
   border: none;
-  background: #007bff;
+  background: lab(53.37% 21.92 -73.11);
   color: #fff;
   border-radius: 4px;
   cursor: pointer;

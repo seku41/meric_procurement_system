@@ -677,7 +677,7 @@
       
       const supplyCheckboxes = document.querySelectorAll('input[name="vendor-supply-item"]:checked');
       const supplyItem = Array.from(supplyCheckboxes).map(cb => cb.value).join(', ');
-      
+         
       const items = document.getElementById('vendor-items').value.trim();
       const idNumber = document.getElementById('vendor-idnumber').value.trim();
       const prices = document.getElementById('vendor-prices').value.trim();
